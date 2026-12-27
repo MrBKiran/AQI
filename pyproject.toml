@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aqi-india"
+version = "0.1.0"
+description = "Surface AQI maps and HCHO hotspots over India from satellite, reanalysis and ground data"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+  "numpy>=1.26", "pandas>=2.1", "xarray>=2024.1", "dask>=2024.1", "scipy>=1.11", "scikit-learn>=1.4",
+  "matplotlib>=3.8", "geopandas>=1.0", "pyyaml>=6", "requests>=2.31", "h5py>=3.10",
+  "netcdf4>=1.6", "pyarrow>=15", "torch>=2.2",
+]
+
+[project.optional-dependencies]
+gee = ["earthengine-api>=1.0"]
+dev = ["pytest>=8", "ruff>=0.5", "nbformat>=5.10", "nbconvert>=7.16", "ipykernel>=6.29", "earthengine-api>=1.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["notebook: executes a full notebook (slower)"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "NPY"]
+
+[tool.ruff.lint.per-file-ignores]
+"notebooks/*" = ["F401"]  # Path is needed as soon as PROCESSED is set

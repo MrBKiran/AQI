@@ -1,0 +1,70 @@
+# Study configuration. Every script reads this file; override with --config.
+seed: 42
+
+grid:            # cell centres, WGS84 degrees
+  west: 68.0
+  east: 98.0
+  south: 6.0
+  north: 38.0
+  resolution: 0.1
+
+period:
+  start: 2019-01-01
+  end: 2024-12-31
+
+paths:
+  raw: data/raw
+  processed: data/processed
+  outputs: outputs
+
+# Daily targets. Averaging follows the National AQI: 24 h mean, except max 8 h mean for CO and O3.
+targets: [pm25, pm10, no2, so2, co, o3]
+
+features:
+  satellite: [aod, no2_col, so2_col, co_col, o3_col]
+  meteorology: [t2m, d2m, u10, v10, sp, tp, pblh]
+
+model:
+  sequence_days: 7       # days of history, ending on the target day
+  patch_cells: 9         # odd; 9 cells = 0.9 degrees
+  cnn_channels: [32, 64]
+  lstm_hidden: 64
+  dropout: 0.2
+  epochs: 60
+  patience: 8
+  batch_size: 256
+  learning_rate: 0.001
+  weight_decay: 0.0001
+
+validation:
+  block_degrees: 1.0     # stations in the same block never straddle train and test
+  folds: 5
+  holdout_start: 2024-01-01  # final temporal test; not used for any tuning
+
+fires:
+  sources: [MODIS_SP, VIIRS_SNPP_SP]
+  primary: VIIRS_SNPP_SP   # used for counts; sensors are never summed, as they see the same fires
+  min_modis_confidence: 30
+  season_quantile: 0.75  # days above this quantile of regional fire counts...
+  season_smooth_days: 7  # ...after this running mean...
+  season_min_days: 10    # ...for at least this long form a burning period
+
+hcho:
+  min_valid_mol_m2: -0.001   # Earth Engine catalogue guidance: drop only extreme negatives
+  min_valid_days: 5          # valid days a cell needs in a composite
+  hotspot_quantile: 0.95
+  gi_radius_cells: 3
+  fdr_alpha: 0.05
+  min_cluster_cells: 5
+
+# Approximate analysis boxes [west, south, east, north]; not administrative or legal boundaries.
+# Order matters: a cell in two boxes belongs to the first.
+regions:
+  igp_northwest: [73.8, 28.5, 77.6, 32.6]
+  himalaya_forest: [77.6, 29.3, 81.0, 31.5]
+  igp_central: [77.6, 25.0, 84.0, 29.3]
+  igp_east: [84.0, 22.5, 89.0, 27.0]
+  northeast_forest: [89.5, 21.9, 97.5, 28.5]
+  eastern_ghats_odisha: [80.5, 17.0, 86.5, 22.0]
+  central_forest: [75.0, 20.0, 84.0, 25.0]
+  western_ghats: [73.0, 8.0, 77.5, 16.0]

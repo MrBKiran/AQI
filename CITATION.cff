@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it, and cite the data sources in docs/data_sources.md.
+title: Surface AQI and HCHO hotspots over India from satellite data
+type: software
+version: 0.1.0
+license: MIT
+repository-code: https://github.com/MrBKiran/AQI
+authors:
+  - alias: MrBKiran

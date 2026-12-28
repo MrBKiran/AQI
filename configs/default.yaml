@@ -10,7 +10,7 @@ grid:            # cell centres, WGS84 degrees
 
 period:
   start: 2019-01-01
-  end: 2024-12-31
+  end: 2025-12-31
 
 paths:
   raw: data/raw
@@ -39,7 +39,9 @@ model:
 validation:
   block_degrees: 1.0     # stations in the same block never straddle train and test
   folds: 5
-  holdout_start: 2024-01-01  # final temporal test; not used for any tuning
+  # Final temporal test, not used for any tuning. 2025, because the OpenAQ archive has almost
+  # no Indian station data for 2023 and 2024.
+  holdout_start: 2025-01-01
 
 fires:
   sources: [MODIS_SP, VIIRS_SNPP_SP]

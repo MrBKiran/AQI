@@ -21,6 +21,10 @@ POLLUTANTS = {"pm25": "pm25", "pm10": "pm10", "no2": "no2", "so2": "so2", "co": 
               "nh3": "nh3"}
 MOLAR_MASS = {"no2": 46.006, "so2": 64.066, "co": 28.010, "o3": 47.998, "nh3": 17.031}
 MOLAR_VOLUME_25C = 24.45  # L/mol at 25 C and 1 atm
+# Hourly values a CPCB analyser can report (ug/m3, CO in mg/m3). The archive also holds zeros,
+# and errors many orders of magnitude too large. See docs/methods.md for the sources.
+VALID_RANGE = {"pm25": (3, 1000), "pm10": (3, 1000), "no2": (0.1, 500), "so2": (0.1, 1000),
+               "co": (0.1, 55), "o3": (0.1, 1000), "nh3": (0.1, 1000)}
 
 
 def list_stations(api_key: str, country: str = "IN") -> pd.DataFrame:
@@ -39,6 +43,8 @@ def list_stations(api_key: str, country: str = "IN") -> pd.DataFrame:
                 "lat": r["coordinates"]["latitude"], "lon": r["coordinates"]["longitude"],
                 "provider": (r.get("provider") or {}).get("name"),
                 "licences": "; ".join(x["name"] for x in r.get("licenses") or []),
+                "first": (r.get("datetimeFirst") or {}).get("utc"),
+                "last": (r.get("datetimeLast") or {}).get("utc"),
             }
             for r in results
         ]
@@ -83,10 +89,11 @@ def to_standard_units(df: pd.DataFrame) -> pd.Series:
 
 
 def to_hourly(raw: pd.DataFrame) -> pd.DataFrame:
-    """Hourly wide table in naive IST from archive rows. Negative values are dropped."""
+    """Hourly wide table in naive IST from archive rows, keeping values in ``VALID_RANGE``."""
     df = raw[raw["parameter"].isin(POLLUTANTS)].copy()
     df["value"] = to_standard_units(df)
-    df = df[df["value"] >= 0]
+    low, high = (df["parameter"].map({k: v[i] for k, v in VALID_RANGE.items()}) for i in (0, 1))
+    df = df[df["value"].between(low, high)]
     time = pd.to_datetime(df["datetime"], utc=True).dt.tz_convert("Asia/Kolkata")
     # Archive stamps mark the end of the averaging period, so step back before flooring.
     df["time"] = (time.dt.tz_localize(None) - pd.Timedelta(seconds=1)).dt.floor("h")
@@ -96,12 +103,19 @@ def to_hourly(raw: pd.DataFrame) -> pd.DataFrame:
     return wide.rename_axis(columns=None).reset_index()
 
 
-def download_station_year(session: requests.Session, station_id: int, year: int) -> pd.DataFrame:
-    """Hourly data for a station and year; empty if the archive has none."""
+def keys_in_range(keys: list[str], first, last) -> list[str]:
+    """Keys whose file date (``...-YYYYMMDD.csv.gz``) lies between two days, inclusive."""
+    low, high = (pd.Timestamp(d).strftime("%Y%m%d") for d in (first, last))
+    found = ((re.search(r"-(\d{8})\.csv\.gz$", key), key) for key in keys)
+    return [key for match, key in found if match and low <= match[1] <= high]
+
+
+def download_station(session: requests.Session, station_id: int, first, last) -> pd.DataFrame:
+    """Hourly data for a station between two days; empty if the archive has none."""
+    years = range(pd.Timestamp(first).year, pd.Timestamp(last).year + 1)
+    keys = [key for year in years for key in archive_keys(session, station_id, year)]
     frames = []
-    for key in archive_keys(session, station_id, year):
-        if not re.search(r"\.csv\.gz$", key):
-            continue
+    for key in keys_in_range(keys, first, last):
         response = session.get(f"{BUCKET}/{key}", timeout=60)
         response.raise_for_status()
         frames.append(pd.read_csv(io.BytesIO(gzip.decompress(response.content))))

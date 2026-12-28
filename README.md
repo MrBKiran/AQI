@@ -5,7 +5,7 @@ An open source research project that uses satellite, reanalysis and ground data 
 1. **Map the surface Air Quality Index (AQI) across India**, including where there is no monitoring station, with a CNN-LSTM model checked against CPCB stations (RMSE, R, MAE).
 2. **Find formaldehyde (HCHO) hotspots in biomass burning seasons**, link them to fires, and trace where the air came from.
 
-> **Status: set-up stage, no scientific results yet.** The code runs end to end on synthetic data. It has not yet been run on real satellite or CPCB data, because that needs the [sign-ups](#data-and-sign-ups) below. Any number or figure marked *synthetic* only shows that the code works.
+> **Status: set-up stage, no scientific results yet.** The code runs end to end on synthetic data. On real data, only fires and CPCB station measurements have been processed so far, for October and November 2021 (`scripts/pilot_overview.py`). No satellite columns, models or maps of AQI exist yet. Any number or figure marked *synthetic* only shows that the code works.
 
 ## Quick start
 
@@ -50,7 +50,8 @@ P="--start 2021-10-01 --end 2021-11-30"          # try a short period first
 python scripts/00_download_boundary.py
 python scripts/01_download_gee.py $P
 python scripts/02_download_fires.py $P
-python scripts/03_download_openaq.py $P           # fetches whole years
+python scripts/03_download_openaq.py $P
+python scripts/pilot_overview.py $P               # fires and stations only, no Earth Engine
 python scripts/04_insat_aod.py config $P --mdapi-dir PATH   # run mdapi.py there, then:
 python scripts/04_insat_aod.py grid $P
 python scripts/05_build_dataset.py $P             # add --aod merra2 to go without INSAT

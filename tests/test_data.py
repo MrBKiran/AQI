@@ -63,6 +63,11 @@ def test_openaq_units_and_hours():
     assert "so2" not in out and "o3" not in out  # unknown unit; negative value
 
 
+def test_openaq_keys_are_limited_to_the_days_asked_for():
+    keys = [f"records/x/location-17-{d}.csv.gz" for d in ("20210930", "20211001", "20211130")]
+    assert openaq.keys_in_range(keys + ["records/x/readme"], "2021-10-01", "2021-11-30") == keys[1:]
+
+
 def test_insat_read_scan(tmp_path):
     path = tmp_path / "3DIMG_05NOV2020_0800_L2G_AOD_V02R00.h5"
     with h5py.File(path, "w") as f:
@@ -89,6 +94,14 @@ def test_mdapi_config_is_private(tmp_path):
     assert stat.S_IMODE(path.stat().st_mode) == 0o600
     search = json.loads(path.read_text())["search_parameters"]
     assert search["datasetId"] == "3DIMG_L2G_AOD" and search["boundingBox"] == "68,6,98,38"
+
+
+def test_openaq_drops_values_no_analyser_reports():
+    raw = pd.DataFrame({
+        "location_id": 1, "datetime": [f"2021-01-01T0{h}:00:00+05:30" for h in range(1, 5)],
+        "parameter": "pm25", "units": "µg/m³", "value": [0.0, 40.0, 1000.0, 2e8],
+    })
+    assert openaq.to_hourly(raw)["pm25"].tolist() == [40, 1000]
 
 
 def test_openaq_drops_co_with_an_implausible_ppb_label():

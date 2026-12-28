@@ -19,6 +19,8 @@ CPCB's National AQI is the worst of the sub-indices of the measured pollutants. 
 | 301–400 Very Poor | 121–250 | 351–430 | 281–400 | 801–1600 | 209–748 | 17.1–34 | 1201–1800 |
 | 401–500 Severe | 250+ | 430+ | 400+ | 1600+ | 748+ | 34+ | 1800+ |
 
+**Station quality control.** The OpenAQ archive holds zeros and impossible values, so hourly readings outside these ranges are dropped: PM 3 to 1000 µg/m³, NO2 0.1 to 500, SO2, O3 and NH3 0.1 to 1000, CO 0.1 to 55 mg/m³. The lower limits and gas limits follow [a CPCB AQI overview](https://www.erc.mp.gov.in/Documents/doc/ESC_others/AQI-An_Overview.pdf) (which caps PM at 900); the PM limit of 1000 follows what CPCB was reported to say about its analysers. Stuck or repeated values are not yet detected.
+
 µg/m³ and 24-hour means unless stated ([CPCB 2014, as tabulated here](https://pmc.ncbi.nlm.nih.gov/articles/PMC7397983/table/table-1)). A station-day needs 16 hours of data, and an AQI needs three pollutants including PM2.5 or PM10.
 
 Choices we made:
@@ -44,7 +46,7 @@ Log targets with this loss favour typical days and tend to underpredict extremes
 | Split | Question it answers |
 |---|---|
 | Spatial blocks (1°, 5 folds) | How good is the map where there is no station? |
-| Temporal hold-out (2024) | How good is it in a later period? |
+| Temporal hold-out (2025) | How good is it in a later period? |
 
 Random splits are avoided: neighbouring stations and days are so alike that they inflate scores. Early stopping uses a separate fold, never the test fold. The hold-out must not guide any choice.
 

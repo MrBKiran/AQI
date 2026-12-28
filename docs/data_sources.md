@@ -56,12 +56,23 @@ The key lets anyone act as that account, so keep it to these two roles and delet
 
 ## Gaps in the OpenAQ archive
 
-A sample of location IDs on 28 December 2026 (not the full station list, which needs an API key) showed:
+On 28 December 2026, of the 609 Indian reference stations that OpenAQ lists:
 
-- Indian stations with data for 2019 to 2022 stop by **31 October 2022**, and **none of those sampled had data for 2023 or 2024**. Data resumes in 2025.
-- October and November 2021, the pilot months, are present: the stations checked had files for 45 to 49 of 61 days.
+| Year | Stations with any daily file | With 180 days or more |
+|---|---|---|
+| 2019 | 183 | 57 |
+| 2020 | 245 | 198 |
+| 2021 | 299 | 125 |
+| 2022 | 338 | 4 |
+| 2023 | 8 | 8 |
+| 2024 | 8 | 6 |
+| 2025 | 489 | 466 |
 
-So the planned 2024 hold-out has no ground truth from this source. Once a key is available, list every station's coverage, then either get 2023 and 2024 from CPCB's portal or move the hold-out period.
+The station list's first and last dates do not show these gaps, so count files. This project therefore trains on 2019 to 2022 and holds out 2025. Data for 2023 and 2024 would have to come from CPCB's portal. Almost none of the listed stations state a licence.
+
+## First real data (October and November 2021)
+
+`scripts/pilot_overview.py` needs only the FIRMS and OpenAQ keys. For these two months 289 stations had data, giving 11,000 station-days with an AQI. MODIS and VIIRS differ by more than four times in fire counts, as expected from their pixel sizes, so never mix them.
 
 ## Still to confirm
 

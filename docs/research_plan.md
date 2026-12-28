@@ -29,7 +29,7 @@ H2 and H3 fail if the 95 % interval of the lag correlation includes zero once al
 |---|---|---|
 | **0. Set-up** | Package, tests, docs, synthetic demo | Tests pass (this version) |
 | **1. Pilot** | October and November 2021, all sources, northwest IGP | Every item under "Still to confirm" in [data_sources.md](data_sources.md) is settled, and one station matches CPCB's portal |
-| **2. Full data** | 2019 to 2024, all India | Coverage and quality report by region and season |
+| **2. Full data** | 2019 to 2022 and 2025, all India | Coverage and quality report by region and season |
 | **3. AQI model** | Cross-validation, baselines, ablation of each data source, then **one** hold-out run | Score tables by pollutant, season and region |
 | **4. HCHO** | Hotspots by season and year, pooled fire link, transport | Hotspot catalogue with evidence for each; sensitivity to the thresholds |
 | **5. Release** | Maps, time series, value-added data where terms allow, archived version with a DOI | Another person can reproduce the main tables |

@@ -25,7 +25,7 @@ The demo writes tables and maps to `outputs/demo/`.
 
 | | Surface AQI | HCHO hotspots |
 |---|---|---|
-| **Inputs** | INSAT-3D AOD; TROPOMI NO2, SO2, CO, O3; ERA5 and MERRA-2 meteorology | TROPOMI HCHO; MODIS and VIIRS fires; ERA5 100 m winds |
+| **Inputs** | INSAT-3D AOD; TROPOMI NO2, SO2, CO, O3; ERA5 meteorology | TROPOMI HCHO; MODIS and VIIRS fires; ERA5 100 m winds |
 | **Method** | A CNN reads the area around each cell for each of 7 days, and an LSTM reads the sequence. It predicts six pollutants, which CPCB's formula turns into AQI | Burning periods from fire counts, then cells that are in the top 5 % *and* significant in a Getis-Ord Gi* test, grouped into clusters |
 | **Checks** | Spatial-block cross-validation, a later hold-out period, random forest and mean baselines | Correlation of fire and HCHO anomalies by lag with block-bootstrap intervals; 48 h back-trajectories |
 | **Outputs** | Daily 0.1° maps of six pollutants and AQI; score tables | Hotspot tables and maps, regional time series, upwind fire counts |
@@ -43,7 +43,7 @@ No data is stored in this repository. Each user downloads it under their own acc
 | [OpenAQ](https://explore.openaq.org/register) | CPCB station measurements | Surface AQI |
 | [MOSDAC](https://mosdac.gov.in/signup/) | INSAT-3D AOD (account needs approval) | Surface AQI. MERRA-2 AOD can stand in until approval |
 
-Copy `.env.example` to `.env`, fill it in, load it with `set -a; source .env; set +a`, run `earthengine authenticate` once, then:
+Copy `.env.example` to `.env`, fill it in, load it with `set -a; source .env; set +a`, run `earthengine authenticate` once (on a server or cloud session, use a [service account](docs/data_sources.md#earth-engine-login-on-a-server-or-cloud-session) instead), then:
 
 ```bash
 P="--start 2021-10-01 --end 2021-11-30"          # try a short period first

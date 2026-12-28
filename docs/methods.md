@@ -2,7 +2,7 @@
 
 ## Common grid and day
 
-All fields go on a 0.1° grid (6 to 38° N, 68 to 98° E) with one value per **Indian Standard Time day**, because CPCB averages are for IST days. TROPOMI pixels are averaged into each cell. ERA5 and MERRA-2 are coarser and are interpolated, so they add no real detail at 0.1°.
+All fields go on a 0.1° grid (6 to 38° N, 68 to 98° E) with one value per **Indian Standard Time day**, because CPCB averages are for IST days. TROPOMI pixels are averaged into each cell. ERA5 (and MERRA-2 AOD, when used) is coarser and is interpolated, so they add no real detail at 0.1°.
 
 ## Objective 1: surface AQI
 

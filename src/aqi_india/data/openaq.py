@@ -76,6 +76,9 @@ def to_standard_units(df: pd.DataFrame) -> pd.Series:
     factor[ppb] = mass[ppb] / MOLAR_VOLUME_25C
     factor[ppm] = 1000 * mass[ppm] / MOLAR_VOLUME_25C
     factor[df["parameter"] == "co"] /= 1000.0
+    # Recent Indian records label CO "ppb" but hold values near 1, which is mg/m3 in magnitude.
+    # Ambient CO is hundreds of ppb, so such values are dropped, not converted.
+    factor[(df["parameter"] == "co") & ppb & (df["value"] < 50)] = float("nan")
     return df["value"] * factor
 
 

@@ -54,5 +54,5 @@ Stage 1 can begin with only the Earth Engine and FIRMS sign-ups (HCHO part), so 
 
 ## Open choices
 
-- **Meteorology.** ERA5 and MERRA-2 are the default. IMDAA is finer over India (about 12 km) and could be tested in stage 3 if its terms allow.
+- **Meteorology.** ERA5 is the default. IMDAA is finer over India (about 12 km) and could be tested in stage 3 if its terms allow.
 - **TROPOMI versions.** Processor changes over 2018 to 2024 can cause jumps. Stage 2 should check for them before any trend is stated.

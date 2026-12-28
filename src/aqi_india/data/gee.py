@@ -6,6 +6,9 @@ through Google Drive. Days follow Indian Standard Time, to match CPCB daily valu
 
 from __future__ import annotations
 
+import base64
+import json
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -51,18 +54,41 @@ SOURCES: dict[str, Source] = {
     "v100": _era5("v_component_of_wind_100m", "m s-1"),
     "sp": _era5("surface_pressure", "Pa"),
     "tp": _era5("total_precipitation", "m", reducer="sum"),
-    # Boundary layer height is taken from MERRA-2: it was not found in the ERA5 catalogue entry.
-    "pblh": Source("NASA/GSFC/MERRA/flx/2", "PBLH", "m", coarse=True, native_degrees=0.5),
+    "pblh": _era5("boundary_layer_height", "m"),
     "aod_merra2": Source("NASA/GSFC/MERRA/aer/2", "TOTEXTTAU", "1", coarse=True,
                          native_degrees=0.5),
 }
 
 
+KEY_VARIABLE = "EE_SERVICE_ACCOUNT_KEY"
+
+
+def _service_account_key(text: str) -> str:
+    """The key file's JSON, given as is or base64 encoded. Errors never repeat the value."""
+    try:
+        if not text.startswith("{"):
+            text = base64.b64decode("".join(text.split()), validate=True).decode()
+        if json.loads(text)["type"] != "service_account":
+            raise ValueError
+    except (ValueError, KeyError, TypeError):
+        raise RuntimeError(f"{KEY_VARIABLE} is not a service account JSON key") from None
+    return text
+
+
 def initialize(project: str) -> None:
-    """Start Earth Engine; run ``earthengine authenticate`` once beforehand."""
+    """Start Earth Engine.
+
+    With ``EE_SERVICE_ACCOUNT_KEY`` set it logs in as that service account, which suits servers
+    and cloud sessions. Otherwise it uses your own login from ``earthengine authenticate``.
+    """
     import ee
 
-    ee.Initialize(project=project)
+    key = os.environ.get(KEY_VARIABLE, "").strip()
+    if key:
+        credentials = ee.ServiceAccountCredentials(key_data=_service_account_key(key))
+        ee.Initialize(credentials, project=project)
+    else:
+        ee.Initialize(project=project)
 
 
 def daily_image(source: Source, day: pd.Timestamp):

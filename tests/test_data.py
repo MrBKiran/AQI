@@ -1,3 +1,4 @@
+import base64
 import json
 import stat
 from pathlib import Path
@@ -88,6 +89,36 @@ def test_mdapi_config_is_private(tmp_path):
     assert stat.S_IMODE(path.stat().st_mode) == 0o600
     search = json.loads(path.read_text())["search_parameters"]
     assert search["datasetId"] == "3DIMG_L2G_AOD" and search["boundingBox"] == "68,6,98,38"
+
+
+def test_openaq_drops_co_with_an_implausible_ppb_label():
+    raw = pd.DataFrame({"parameter": ["co", "co"], "units": ["ppb", "ppb"], "value": [1.5, 800.0]})
+    out = openaq.to_standard_units(raw)
+    assert np.isnan(out[0])
+    assert out[1] == pytest.approx(0.916, abs=0.001)
+
+
+def test_gee_logs_in_with_a_service_account_key(monkeypatch):
+    ee = pytest.importorskip("ee")
+    seen = {}
+    monkeypatch.setattr(ee, "ServiceAccountCredentials", lambda key_data: ("account", key_data))
+    monkeypatch.setattr(ee, "Initialize", lambda *a, **k: seen.update(args=a, **k))
+    key = json.dumps({"type": "service_account"}, indent=2)
+    for value in (key, base64.b64encode(key.encode()).decode()):
+        monkeypatch.setenv(gee.KEY_VARIABLE, value)
+        gee.initialize("p")
+        assert seen["args"] == (("account", key),) and seen["project"] == "p"
+    seen.clear()
+    monkeypatch.delenv(gee.KEY_VARIABLE)
+    gee.initialize("p")
+    assert seen == {"args": (), "project": "p"}
+
+
+def test_gee_bad_key_error_does_not_print_it(monkeypatch):
+    monkeypatch.setenv(gee.KEY_VARIABLE, "SECRETSECRET")
+    with pytest.raises(RuntimeError) as error:
+        gee.initialize("p")
+    assert "SECRET" not in str(error.value)
 
 
 @pytest.fixture

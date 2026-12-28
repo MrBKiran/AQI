@@ -64,7 +64,7 @@ Each score (RMSE, MAE, bias, R, R²) is reported beside a **random forest** on s
 2. **Find burning periods.** For each region, days when the 7-day mean fire count is above its 75th percentile, for 10 days or more. VIIRS supplies the counts; MODIS is kept apart as a check, since both see the same fires. Known static sources and low-confidence detections are dropped.
 3. **Composite** HCHO over each period, for cells with at least 5 valid days.
 4. **Detect hotspots.** A cell must be in the top 5 % *and* significant in a one-sided Getis-Ord Gi* test, with false discovery rate 5 %. Touching cells form a cluster; clusters under 5 cells are dropped.
-5. **Link to fires.** Spearman correlation of daily fire and HCHO anomalies for lags of 0 to 5 days, within burning periods. A 31-day running mean is removed first, because a shared season would otherwise look like a link. Intervals come from a block bootstrap.
+5. **Link to fires.** Spearman correlation of daily fire and HCHO anomalies for lags of 0 to 5 days, within burning periods. A 31-day running mean is removed first, because a shared season would otherwise look like a link. Intervals come from a block bootstrap. Days when cloud leaves under 30 % of a region's cells count as missing. The same correlation over all days is reported as a second look, not as the main test; a burning period shorter than 20 days gives no main result.
 6. **Trace transport.** 48-hour back-trajectories from each hotspot from 13:30 IST each day, on ERA5 100 m winds, counting the fires they pass within 0.5° on the day they pass.
 
 ### Reading the results

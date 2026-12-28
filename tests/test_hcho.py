@@ -105,6 +105,20 @@ def test_upwind_fires_counted_on_the_day_the_air_passed():
     assert hcho.upwind_fires(path, fires, "2021-01-03 12:00") == 7
 
 
+def test_cloudy_day_is_a_gap_not_an_extreme():
+    days = pd.date_range("2021-01-01", periods=3)
+    lat, lon = np.arange(4.0), np.arange(5.0)
+    column = xr.DataArray(np.ones((3, 4, 5)), coords={"time": days, "lat": lat, "lon": lon},
+                          dims=("time", "lat", "lon"))
+    column[1] = np.nan
+    column[1, 0, 0] = 9.0
+    regions = xr.DataArray(np.full((4, 5), "a"), coords={"lat": lat, "lon": lon},
+                           dims=("lat", "lon"))
+    series = hcho.covered_mean(column, regions, "a", 0.3)
+    assert np.isnan(series.iloc[1])
+    assert series.iloc[[0, 2]].tolist() == [1.0, 1.0]
+
+
 def test_hcho_pipeline_recovers_planted_sources(ds, cfg, tmp_path):
     result = run_hcho(ds, cfg, tmp_path)
     spots = result["hotspots"]
@@ -112,6 +126,6 @@ def test_hcho_pipeline_recovers_planted_sources(ds, cfg, tmp_path):
         near = spots[(spots["burning_region"] == region) & (spots["region"] == region)]
         assert len(near), f"no hotspot found in {region}"
         assert np.hypot(near["lat"] - lat, near["lon"] - lon).min() < 2
-        lags = result["fire_hcho_lags"].query("region == @region")
+        lags = result["fire_hcho_lags"].query("region == @region and days == 'burning'")
         assert lags["low"].max() > 0
     assert list(tmp_path.glob("hotspots_*.png")) and (tmp_path / "transport.csv").exists()

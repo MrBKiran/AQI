@@ -5,7 +5,7 @@ An open source research project that uses satellite, reanalysis and ground data 
 1. **Map the surface Air Quality Index (AQI) across India**, including where there is no monitoring station, with a CNN-LSTM model checked against CPCB stations (RMSE, R, MAE).
 2. **Find formaldehyde (HCHO) hotspots in biomass burning seasons**, link them to fires, and trace where the air came from.
 
-> **Status: set-up stage, no scientific results yet.** The code runs end to end on synthetic data. On real data, only fires and CPCB station measurements have been processed so far, for October and November 2021 (`scripts/pilot_overview.py`). No satellite columns, models or maps of AQI exist yet. Any number or figure marked *synthetic* only shows that the code works.
+> **Status: pilot stage.** The code runs end to end on synthetic data. On real data, the HCHO analysis has been run for October and November 2021 only; see [the pilot results and their limits](docs/pilot_2021.md). No AQI model or AQI map from real data exists yet. Any number or figure marked *synthetic* only shows that the code works.
 
 ## Quick start
 
@@ -58,6 +58,7 @@ python scripts/05_build_dataset.py $P             # add --aod merra2 to go witho
 python scripts/06_train_aqi.py $P                 # set validation.holdout_start inside your period
 python scripts/07_map_aqi.py 2021-11-05
 python scripts/08_hcho_hotspots.py $P
+python scripts/pilot_hcho.py $P                   # one season: before and during burning
 ```
 
 All settings are in [configs/default.yaml](configs/default.yaml).

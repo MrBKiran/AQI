@@ -103,6 +103,18 @@ def region_series(ds: xr.DataArray, regions: xr.DataArray, name: str, how: str) 
     return getattr(ds.where(regions == name), how)(("lat", "lon")).to_series()
 
 
+def covered_mean(column: xr.DataArray, regions: xr.DataArray, name: str,
+                 min_coverage: float) -> pd.Series:
+    """Daily regional mean, missing on days when cloud leaves too few cells to stand for the region.
+
+    Coverage is the share of the region's cells with data on at least one day.
+    """
+    inside = column.where(regions == name)
+    count = inside.notnull().sum(("lat", "lon"))
+    usable = int(inside.notnull().any("time").sum())
+    return inside.mean(("lat", "lon")).where(count >= min_coverage * max(usable, 1)).to_series()
+
+
 def lagged_correlation(
     fires: pd.Series, hcho: pd.Series, max_lag: int = 5, detrend_days: int = 31,
     block_days: int = 10, samples: int = 500, seed: int = 0, days: pd.DatetimeIndex | None = None,

@@ -54,6 +54,7 @@ fires:
 hcho:
   min_valid_mol_m2: -0.001   # Earth Engine catalogue guidance: drop only extreme negatives
   min_valid_days: 5          # valid days a cell needs in a composite
+  min_region_coverage: 0.3   # share of a region's cells a daily mean needs; less is a gap
   hotspot_quantile: 0.95
   gi_radius_cells: 3
   fdr_alpha: 0.05

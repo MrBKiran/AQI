@@ -119,13 +119,16 @@ def run_hcho(ds, cfg: dict, out: str | Path, boundary=None) -> dict[str, pd.Data
         found = hcho.burning_periods(fires, cfg["fires"]["season_quantile"],
                                      cfg["fires"]["season_smooth_days"],
                                      cfg["fires"]["season_min_days"])
-        series = hcho.region_series(column, regions, name, "mean")
+        series = hcho.covered_mean(column, regions, name, h["min_region_coverage"])
         periods.append(found.assign(region=name))
         if len(found):
             burning = pd.DatetimeIndex(np.concatenate(
                 [pd.date_range(p.start, p.end) for p in found.itertuples()]))
-            links.append(hcho.lagged_correlation(fires, series, days=burning, seed=cfg["seed"])
-                         .assign(region=name))
+            # The burning periods are the main test. All days are a second look, and the only one
+            # possible when a single season is too short for the first.
+            for label, days in (("burning", burning), ("all", None)):
+                links.append(hcho.lagged_correlation(fires, series, days=days, seed=cfg["seed"])
+                             .assign(region=name, days=label))
             title = f"Fires and HCHO, {plots.region_label(name)}"
             _save(plots.fire_hcho_series(fires, series, found, title, synthetic),
                   out / f"series_{name}.png")
